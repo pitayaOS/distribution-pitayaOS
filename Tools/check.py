@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check.py [--online] [folder]: does this distribution fit together? Every file that is named exists, every component's parts are built by a project of every macOS that is listed, commits are whole,
 nothing is said twice, and no user's folder is in it. --online: asks GitHub for each commit and each tag as well (only reads). A draft may have projects that are not published yet. Ends with 0 if all is right, 1 if not, 2 if something could not be asked."""
-import json, pathlib, re, subprocess, sys
+import json, pathlib, re, subprocess, sys, urllib.error, urllib.request
 
 args = [a for a in sys.argv[1:] if a != "--online"]
 online = "--online" in sys.argv
@@ -10,6 +10,11 @@ wrong, unasked, unpublished = [], [], []
 STATUS = {"tested", "untested", "experimental"}
 STAGES = {"recovery", "update", "firstStart", "macOS"}
 PARTS = {"recovery", "everyday"}
+# Whoever changes one of these changes pitayaOS Installer as well: it refuses everything else
+PAGES = ("https://apps.apple.com/", "https://developer.apple.com/", "https://support.apple.com/", "https://brew.sh/")
+PACKAGES = {"uv", "meson", "ninja", "cmake", "pkgconf"}
+FIRMWARE = r"https://raw\.githubusercontent\.com/raspberrypi/firmware/[0-9a-f]{40}/boot/"
+RADIO = "https://archive.raspberrypi.com/debian/"
 
 
 def load(name):
@@ -30,6 +35,21 @@ def values(option, planned=True):
     if option.get("type") == "toggle":
         return ["on", "off"]
     return [v["value"] for v in option.get("values", []) if planned or v.get("status") != "planned"]
+
+
+def ours(name, commit):
+    """whether a commit is on our main or is a tag of ours. GitHub also gives out the commits of strangers' forks under our address, so that it can be fetched proves nothing. None: it does not answer"""
+    def ask(what):
+        with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/pitayaOS/{name}/{what}", headers={"User-Agent": "check.py"}), timeout=30) as answer:
+            return json.load(answer)
+    try:
+        if ask(f"compare/main...{commit}")["status"] in ("identical", "behind"):
+            return True
+        return commit in [t["commit"]["sha"] for t in ask("tags?per_page=100")]
+    except urllib.error.HTTPError as why:
+        return False if why.code == 404 else None
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 def git(url):
@@ -57,6 +77,12 @@ for system in release.get("macOS", []):
         for who in need["needed"] if isinstance(need["needed"], list) else []:
             if need.get("status") != "planned" and who not in {p["name"] for p in projects}:
                 wrong.append(f"{name}: {need['id']} is needed by {who}, which is no project here")
+        if not need.get("for") or not set(need["for"]) <= {"install", "update"} or type(need.get("bytes")) is not int or need["bytes"] <= 0 or not need.get("address", PAGES[0]).startswith(PAGES):
+            wrong.append(f"{name}: {need['id']} does not say for what it is, or its room, or has no address of those that are allowed")
+        if not set(need.get("packages", [])) <= PACKAGES:
+            wrong.append(f"{name}: {need['id']}: packages that are not known: {sorted(set(need['packages']) - PACKAGES)}")
+    if "boardFirmware" in data and not re.fullmatch(FIRMWARE, data["boardFirmware"].get("from", "")):
+        wrong.append(f"{name}: boardFirmware is not from one commit of Raspberry Pi's own repository")
     for which, kexts in data.get("appleKexts", {}).items():
         twice(f"{name}: {which}", kexts.get("identifiers", []))
         for out in kexts.get("leaveOut", []):
@@ -75,6 +101,8 @@ for system in release.get("macOS", []):
             wrong.append(f"{name}: the start argument {argument.get('value')} has no reason, or a stage that is not there")
         if re.match(r"v3d|hevc|iommu|bcm2712|bcm2835|rp1|pitaya|planck", argument.get("value", "").lstrip("-")):
             wrong.append(f"{name}: the start argument {argument['value']} is for trials: our drivers decide by themselves")
+        if re.match(r"amfi|cs_", argument.get("value", "").lstrip("-")) and (argument.get("lowersProtection") is not True or "macOS" in argument.get("stages", ["macOS"])):
+            wrong.append(f"{name}: the start argument {argument['value']} takes macOS's check of programs away: only with lowersProtection, and never for the stage macOS")
     for p in projects:
         if release.get("status") == "draft" and "url" not in p and "commit" not in p:
             unpublished.append(p["name"])
@@ -88,15 +116,10 @@ for system in release.get("macOS", []):
             wrong.append(f"{name}: {p['name']}: products and builds do not name the same parts")
         if any(path.startswith("/") or ".." in path for path in p.get("products", {}).values()):
             wrong.append(f"{name}: {p['name']}: a product outside of the project's folder")
-        for part, at in p.get("installs", {}).items():
-            if part not in p.get("builds", []):
-                wrong.append(f"{name}: {p['name']} installs {part}, which it does not build")
-            if not at.get("to", "").startswith("/") or ".." in at["to"]:
-                wrong.append(f"{name}: {part}: {at.get('to')} is no whole path")
-            if "mode" in at and not re.fullmatch(r"[0-7]{3}", at["mode"]):
-                wrong.append(f"{name}: {part}: the mode {at['mode']} is not three octal digits")
-            if at.get("update", "beforeKernel") != "beforeKernel":
-                wrong.append(f"{name}: {part}: update {at['update']}")
+        if p.get("installs"):
+            wrong.append(f"{name}: {p['name']} installs something by itself: what goes onto the drive comes with PitayaSetup's package")
+        if p.get("maker") not in (None, "loader") or p.get("maker") and p["name"] != "planckBoot":
+            wrong.append(f"{name}: {p['name']}: maker {p['maker']}")
         for used in p.get("uses", []):
             if used not in parts:
                 wrong.append(f"{name}: {p['name']} uses {used}, which nothing here builds")
@@ -107,8 +130,11 @@ for system in release.get("macOS", []):
             unasked.append(f"{p['name']}: {p['url']} does not answer")
             continue
         heads = {l.split("\t")[1]: l.split("\t")[0] for l in lines if "\t" in l}
-        if p["commit"] not in heads.values():
-            unasked.append(f"{p['name']}: {p['commit'][:12]} is no branch's or tag's end any more; it may still be there")
+        its = ours(p["name"], p["commit"]) if p["commit"] not in [c for ref, c in heads.items() if ref == "refs/heads/main" or ref.startswith("refs/tags/")] else True   # refs/pull/ holds strangers' commits
+        if its is None:
+            unasked.append(f"{p['name']}: GitHub does not say whether {p['commit'][:12]} is ours")
+        elif not its:
+            wrong.append(f"{p['name']}: {p['commit'][:12]} is not on our main, and no tag of ours")
         if "tag" in p and p["commit"] not in (heads.get(f"refs/tags/{p['tag']}"), heads.get(f"refs/tags/{p['tag']}^{{}}")):
             wrong.append(f"{p['name']}: the tag {p['tag']} is not {p['commit'][:12]}")
 twice("release.json", [b["identifier"] for b in release.get("boards", [])])
@@ -171,6 +197,10 @@ for board in release.get("boards", []):
                 wrong.append(f"{board['file']}: {c['id']}: {c.get('chosenBy')} cannot be {value}")
         if "chosenBy" in c and c["chosenBy"] not in options:
             wrong.append(f"{board['file']}: {c['id']}: no option {c['chosenBy']}")
+    for c in data.get("components", []):
+        for package in c.get("firmware", {}).get("packages", []):
+            if not package.get("url", "").startswith(RADIO) or not re.fullmatch(r"[0-9a-f]{64}", package.get("sha256", "")):
+                wrong.append(f"{board['file']}: {c['id']}: a package that is not from Raspberry Pi's own server, or without a checksum")
 for f in root.rglob("*"):
     if f.is_file() and ".git" not in f.parts and f.name not in ("local.json", ".DS_Store") and re.search(rb"/(Users|home)/[a-z]", f.read_bytes()) and f.name != "check.py":
         wrong.append(f"{f.relative_to(root)}: a user's folder is in it")

@@ -16,7 +16,8 @@ What belongs together: which commit of which project, for which macOS, on which 
 - **Status.** `tested` was installed and used on that board, `experimental` has started there, `untested` never ran, `planned` can't be chosen yet.
 - **Components** of a board are needed `always`, or by an `option`. `builds` names their parts. With `only`, a part is in the kernel collection of Recovery (`recovery`) or of the installed macOS (`everyday`) alone.
 - **Projects** say which parts they build. `steps` are commands for bash in the project's folder, `products` says where each part lies afterwards, and `uses` names tools of ours that must be in `PATH`. planckBoot has the `maker` `loader` instead: the app builds it itself.
-- **Apple's kexts** come from the Kernel Debug Kit and the installer on your Mac. `leaveOut` names one that must not be there together with a part of ours.
+- **Requirements** are `for` an installation, for an `update` of it on the board, or both. `address` is a page where a person gets it, `bytes` the room it takes, `needed` the projects that want it.
+- **Apple's kexts** come from the Kernel Debug Kit on your Mac. `leaveOut` names one that must not be there together with a part of ours.
 - **Start arguments** have the `stages` they are for: `recovery`, `update` (the installer's second stage), `firstStart` and `macOS`.
 
 Nothing of Apple's and no firmware of a radio chip is in here or may be added.

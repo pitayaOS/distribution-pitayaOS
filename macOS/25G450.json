@@ -7,6 +7,9 @@
     {
       "id": "xcode",
       "minimum": "27.3",
+      "for": ["install", "update"],
+      "address": "https://apps.apple.com/app/xcode/id497799835",
+      "bytes": 4300000000,
       "needed": "always",
       "from": "user",
       "note": "The Command Line Tools alone are not enough. Older versions are not tried."
@@ -14,6 +17,9 @@
     {
       "id": "kernelDebugKit",
       "build": "25G450",
+      "for": ["install", "update"],
+      "address": "https://developer.apple.com/download/all/?q=Kernel%20Debug%20Kit%2026.7.5",
+      "bytes": 2200000000,
       "needed": "always",
       "from": "user",
       "note": "Must be the same build as macOS. Apple's download needs a login."
@@ -21,12 +27,17 @@
     {
       "id": "macOS",
       "build": "25G450",
+      "for": ["install"],
+      "address": "https://support.apple.com/102662",
+      "bytes": 18400000000,
       "needed": "always",
       "from": "user",
       "note": "No other build: several drivers rely on the inner layout of Apple's classes in this one."
     },
     {
       "id": "metalToolchain",
+      "for": ["install", "update"],
+      "bytes": 3200000000,
       "needed": [
         "BroadcomV3D71"
       ],
@@ -41,6 +52,9 @@
         "cmake",
         "pkgconf"
       ],
+      "for": ["install", "update"],
+      "address": "https://brew.sh/",
+      "bytes": 800000000,
       "needed": [
         "BroadcomV3D71"
       ],

@@ -128,7 +128,7 @@
         "rpi5-macos-update.adt",
         "rpi5-macos.adt"
       ],
-      "lowersProtection": "The kernel and the drivers are not signed by Apple, so macOS’s System Integrity Protection is weaker than on a Mac."
+      "lowersProtection": "The kernel and the drivers are not signed by Apple, so most of macOS’s System Integrity Protection is off, although csrutil calls it enabled. Only the protected system folders are closed, once the setup is done."
     },
     {
       "id": "setup",
@@ -347,7 +347,7 @@
     },
     {
       "id": "update",
-      "what": "An update of macOS brings another kernel of Apple's. Nobody has tried to install one.",
+      "what": "Don’t install macOS updates yet: the drivers fit only the version that they were built for. In System Settings > General > Software Update, leave “Install macOS updates” off.",
       "blocks": false
     }
   ]
