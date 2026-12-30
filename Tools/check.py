@@ -15,11 +15,19 @@ PAGES = ("https://apps.apple.com/", "https://developer.apple.com/", "https://sup
 PACKAGES = {"uv", "meson", "ninja", "cmake", "pkgconf"}
 FIRMWARE = r"https://raw\.githubusercontent\.com/raspberrypi/firmware/[0-9a-f]{40}/boot/"
 RADIO = "https://archive.raspberrypi.com/debian/"
+LICENSES = "https://gitlab.com/kernel-firmware/linux-firmware/"
+
+
+def once(pairs):
+    """JSON allows a key twice, and one program then takes the first and another the last"""
+    if len({k for k, _ in pairs}) != len(pairs):
+        raise ValueError(f"a key is there twice among {[k for k, _ in pairs][:6]}")
+    return dict(pairs)
 
 
 def load(name):
     try:
-        return json.loads((root / name).read_text())
+        return json.loads((root / name).read_text(), object_pairs_hook=once)
     except (OSError, ValueError) as why:
         wrong.append(f"{name}: {why}")
         return {}
@@ -37,13 +45,13 @@ def values(option, planned=True):
     return [v["value"] for v in option.get("values", []) if planned or v.get("status") != "planned"]
 
 
-def ours(name, commit):
-    """whether a commit is on our main or is a tag of ours. GitHub also gives out the commits of strangers' forks under our address, so that it can be fetched proves nothing. None: it does not answer"""
+def ours(name, commit, branch="main"):
+    """whether a commit is on the main branch of a repository or is a tag of it. GitHub also gives out the commits of strangers' forks under its address, so that it can be fetched proves nothing. None: it does not answer"""
     def ask(what):
-        with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/pitayaOS/{name}/{what}", headers={"User-Agent": "check.py"}), timeout=30) as answer:
+        with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{name}/{what}", headers={"User-Agent": "check.py"}), timeout=30) as answer:
             return json.load(answer)
     try:
-        if ask(f"compare/main...{commit}")["status"] in ("identical", "behind"):
+        if ask(f"compare/{branch}...{commit}")["status"] in ("identical", "behind"):
             return True
         return commit in [t["commit"]["sha"] for t in ask("tags?per_page=100")]
     except urllib.error.HTTPError as why:
@@ -83,6 +91,12 @@ for system in release.get("macOS", []):
             wrong.append(f"{name}: {need['id']}: packages that are not known: {sorted(set(need['packages']) - PACKAGES)}")
     if "boardFirmware" in data and not re.fullmatch(FIRMWARE, data["boardFirmware"].get("from", "")):
         wrong.append(f"{name}: boardFirmware is not from one commit of Raspberry Pi's own repository")
+    elif online and "boardFirmware" in data:
+        its = ours("raspberrypi/firmware", data["boardFirmware"]["from"].split("/")[5], "master")
+        if its is None:
+            unasked.append(f"{name}: GitHub does not say whether the commit of the board's firmware is Raspberry Pi's")
+        elif not its:
+            wrong.append(f"{name}: the board's firmware is from a commit that is not on Raspberry Pi's master")
     for which, kexts in data.get("appleKexts", {}).items():
         twice(f"{name}: {which}", kexts.get("identifiers", []))
         for out in kexts.get("leaveOut", []):
@@ -108,6 +122,8 @@ for system in release.get("macOS", []):
             unpublished.append(p["name"])
         elif not re.fullmatch(r"[0-9a-f]{40}", p.get("commit", "")) or not re.fullmatch(r"https://github\.com/pitayaOS/[A-Za-z0-9_-]+\.git", p.get("url", "")):
             wrong.append(f"{name}: {p['name']}: no whole commit, or no address of ours")
+        elif p["url"] != f"https://github.com/pitayaOS/{p['name']}.git":
+            wrong.append(f"{name}: {p['name']}: the address of another project")
         if p.get("builds") and "steps" not in p and p.get("maker") != "loader":
             wrong.append(f"{name}: {p['name']}: nothing says how it is built")
         if p.get("patches"):
@@ -130,7 +146,7 @@ for system in release.get("macOS", []):
             unasked.append(f"{p['name']}: {p['url']} does not answer")
             continue
         heads = {l.split("\t")[1]: l.split("\t")[0] for l in lines if "\t" in l}
-        its = ours(p["name"], p["commit"]) if p["commit"] not in [c for ref, c in heads.items() if ref == "refs/heads/main" or ref.startswith("refs/tags/")] else True   # refs/pull/ holds strangers' commits
+        its = ours("pitayaOS/" + p["name"], p["commit"]) if p["commit"] not in [c for ref, c in heads.items() if ref == "refs/heads/main" or ref.startswith("refs/tags/")] else True   # refs/pull/ holds strangers' commits
         if its is None:
             unasked.append(f"{p['name']}: GitHub does not say whether {p['commit'][:12]} is ours")
         elif not its:
@@ -198,6 +214,10 @@ for board in release.get("boards", []):
         if "chosenBy" in c and c["chosenBy"] not in options:
             wrong.append(f"{board['file']}: {c['id']}: no option {c['chosenBy']}")
     for c in data.get("components", []):
+        if "bootArguments" in c or "advisedBootArguments" in c:
+            wrong.append(f"{board['file']}: {c['id']} has start arguments of its own")
+        if not c.get("firmware", {}).get("license", LICENSES).startswith(LICENSES):
+            wrong.append(f"{board['file']}: {c['id']}: the license is at an address that is not allowed")
         for package in c.get("firmware", {}).get("packages", []):
             if not package.get("url", "").startswith(RADIO) or not re.fullmatch(r"[0-9a-f]{64}", package.get("sha256", "")):
                 wrong.append(f"{board['file']}: {c['id']}: a package that is not from Raspberry Pi's own server, or without a checksum")
