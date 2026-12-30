@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "projects": {
+    "xnu": "../xnu",
+    "RP1": "../RP1"
+  }
+}
