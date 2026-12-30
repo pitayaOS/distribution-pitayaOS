@@ -31,3 +31,7 @@ python3 Tools/check.py --online   # and are the commits on GitHub?
 ## A new version
 
 A set that was installed from zero on a board gets a tag with the name of its `release`; there is none yet. The app carries a copy of the lists and does not fetch them from here.
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE). This project is not affiliated with or endorsed by Apple Inc. or Raspberry Pi Ltd. macOS and Mac are trademarks of Apple Inc. Raspberry Pi is a trademark of Raspberry Pi Ltd.
