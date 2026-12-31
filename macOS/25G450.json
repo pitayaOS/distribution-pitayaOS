@@ -7,7 +7,10 @@
     {
       "id": "xcode",
       "minimum": "27.3",
-      "for": ["install", "update"],
+      "for": [
+        "install",
+        "update"
+      ],
       "address": "https://apps.apple.com/app/xcode/id497799835",
       "bytes": 4300000000,
       "needed": "always",
@@ -17,7 +20,10 @@
     {
       "id": "kernelDebugKit",
       "build": "25G450",
-      "for": ["install", "update"],
+      "for": [
+        "install",
+        "update"
+      ],
       "address": "https://developer.apple.com/download/all/?q=Kernel%20Debug%20Kit%2026.7.5",
       "bytes": 2200000000,
       "needed": "always",
@@ -27,7 +33,9 @@
     {
       "id": "macOS",
       "build": "25G450",
-      "for": ["install"],
+      "for": [
+        "install"
+      ],
       "address": "https://support.apple.com/102662",
       "bytes": 18400000000,
       "needed": "always",
@@ -36,7 +44,10 @@
     },
     {
       "id": "metalToolchain",
-      "for": ["install", "update"],
+      "for": [
+        "install",
+        "update"
+      ],
       "bytes": 3200000000,
       "needed": [
         "BroadcomV3D71"
@@ -52,7 +63,10 @@
         "cmake",
         "pkgconf"
       ],
-      "for": ["install", "update"],
+      "for": [
+        "install",
+        "update"
+      ],
       "address": "https://brew.sh/",
       "bytes": 800000000,
       "needed": [
@@ -66,7 +80,7 @@
     {
       "name": "xnu",
       "url": "https://github.com/pitayaOS/xnu.git",
-      "commit": "dfa28c445e9c4173a1d774bf776d58725d752fe1",
+      "commit": "1c8aef79322e6f6bab8ae11694a0ff2edbf31dbf",
       "builds": [
         "kernel"
       ],
@@ -146,7 +160,7 @@
     {
       "name": "BroadcomV3D71",
       "url": "https://github.com/pitayaOS/BroadcomV3D71.git",
-      "commit": "8c34c3f0bfc0ff1819c1b974e902eed7695cb98e",
+      "commit": "c6e0fb3ab80fd28f8e3ef363c677310fdb568f37",
       "builds": [
         "BroadcomV3D71",
         "BroadcomV3D71MTLDriver"
@@ -263,7 +277,7 @@
     {
       "name": "planckBoot",
       "url": "https://github.com/pitayaOS/planckBoot.git",
-      "commit": "179e4290e34a4dbf5f1a4649563f6014c5a876bb",
+      "commit": "014e1f21fa59e109634356aee8e2a8fc26480c9b",
       "builds": [
         "planckBoot"
       ],
@@ -294,7 +308,7 @@
     {
       "name": "DeviceTrees",
       "url": "https://github.com/pitayaOS/DeviceTrees.git",
-      "commit": "1b2fb194bfeb281a42939a32434ccbaa7b497d4e",
+      "commit": "1149d87af0a77ad1f9a1f8ddae7ca4c733ef937f",
       "builds": [
         "rpi5-macos-recovery.adt",
         "rpi5-macos-update.adt",
@@ -323,7 +337,7 @@
     {
       "name": "PiUtilities",
       "url": "https://github.com/pitayaOS/PiUtilities.git",
-      "commit": "dc5c1169bde2160b87de20955f353659d9efcf9e",
+      "commit": "c4b8f726b5abd29e5e656af377167facf0134869",
       "builds": [
         "Pi Settings",
         "Commands",
@@ -526,8 +540,8 @@
       {
         "value": "debug=0xa",
         "needed": false,
-        "option": "console=on",
-        "why": "The kernel's own text on the serial line."
+        "option": "verbose=on",
+        "why": "With text on the screen, the text of a kernel panic goes to the serial line as well."
       },
       {
         "value": "serial=3",
@@ -538,13 +552,13 @@
       {
         "value": "-noprogress",
         "needed": false,
-        "option": "console=on",
+        "option": "verbose=on",
         "why": "Text in place of Apple's picture while it starts."
       },
       {
         "value": "-v",
         "needed": false,
-        "option": "console=on",
+        "option": "verbose=on",
         "why": "Text instead of a picture while macOS starts."
       },
       {
@@ -612,31 +626,6 @@
         ],
         "option": "console=on",
         "why": "The serial line can restart the board."
-      }
-    ]
-  },
-  "boardFirmware": {
-    "from": "https://raw.githubusercontent.com/raspberrypi/firmware/79fd4c011356223ae4f50f3c714690d29a429ce3/boot/",
-    "files": [
-      {
-        "path": "bcm2712-rpi-5-b.dtb",
-        "sha256": "19fdaa6f092b05b9678ef5e0368e2e6c8cc93f9592a4840f397c20acdb4836f2"
-      },
-      {
-        "path": "overlays/overlay_map.dtb",
-        "sha256": "2d4617de880e377a6a63ee1a642ec69b22700ed1b74d0e89bc5e7653b333121a"
-      },
-      {
-        "path": "overlays/bcm2712d0.dtbo",
-        "sha256": "b73210c9256ff4b4963365f9acc49c0f7449f17eeddf21355e23dd011da899ec"
-      },
-      {
-        "path": "overlays/vc4-kms-v3d-pi5.dtbo",
-        "sha256": "10aed8569c51aeeffa7a09c51a45de8dd56c12d6b72f2b93e7f8d19594818e2d"
-      },
-      {
-        "path": "overlays/nospi10.dtbo",
-        "sha256": "ae1301db6abbebf0c484c53c15901355a927548bcac4621f043f0ae307026a83"
       }
     ]
   }

@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "name": "pitayaOS",
   "release": "0.1",
   "status": "draft",
@@ -7,7 +7,6 @@
     {
       "version": "26.7.5",
       "build": "25G450",
-      "status": "experimental",
       "file": "macOS/25G450.json"
     }
   ],
@@ -17,16 +16,17 @@
       "id": "pi5",
       "name": "Raspberry Pi 5",
       "identifier": "RaspberryPi5,1",
-      "status": "tested",
       "file": "boards/raspberrypi/pi5.json",
-      "picture": "raspberrypi/pi5/pi5.png"
+      "picture": "raspberrypi/pi5/pi5.png",
+      "macOS": {
+        "25G450": "experimental"
+      }
     },
     {
       "manufacturer": "raspberrypi",
       "id": "cm5",
       "name": "Compute Module 5",
       "identifier": "RaspberryPi5,2",
-      "status": "untested",
       "picture": "raspberrypi/cm5/cm5.png"
     },
     {
@@ -34,7 +34,6 @@
       "id": "pi500",
       "name": "Raspberry Pi 500",
       "identifier": "RaspberryPi5,3",
-      "status": "untested",
       "picture": "raspberrypi/pi500/pi500.png"
     },
     {
@@ -42,7 +41,6 @@
       "id": "pi500plus",
       "name": "Raspberry Pi 500+",
       "identifier": "RaspberryPi5,4",
-      "status": "untested",
       "picture": "raspberrypi/pi500plus/pi500plus.png"
     },
     {
@@ -50,7 +48,6 @@
       "id": "cm5lite",
       "name": "Compute Module 5 Lite",
       "identifier": "RaspberryPi5,5",
-      "status": "untested",
       "picture": "raspberrypi/cm5/cm5.png"
     }
   ]

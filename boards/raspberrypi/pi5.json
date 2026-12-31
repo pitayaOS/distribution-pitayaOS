@@ -1,122 +1,12 @@
 {
   "manufacturer": "raspberrypi",
   "id": "pi5",
-  "soc": "BCM2712",
-  "tested": "With the BCM2712 of stepping D0, 8 GB of memory, an NVMe drive at PCI Express generation 2, a monitor at the first HDMI port, and a network cable. On stepping C1 the drivers have run under macOS 26.5, but nobody has installed this version there, and there is no sound over HDMI. Stepping C0, another size of memory, and macOS on an SD card are not tested.",
+  "on": [
+    "common.json",
+    "chips/bcm2712.json"
+  ],
+  "tested": "Installed from the beginning on December 30, 2026, on a board with the BCM2712 of stepping D0, 8 GB of memory, an NVMe drive at PCI Express generation 2, a monitor at the first HDMI port, a network cable, and a W25Q128 flash chip for the startup settings. With these settings in a partition of the drive, this version has not been installed yet. On stepping C1 its kernel and boot loader have started macOS 26.5; nobody has installed this version there. Stepping C0, 4 GB or 16 GB of memory, and macOS on an SD card are not tested.",
   "components": [
-    {
-      "id": "kernel",
-      "title": "Kernel",
-      "detail": "XNU for the Raspberry Pi 5",
-      "needed": "always",
-      "builds": [
-        "kernel"
-      ]
-    },
-    {
-      "id": "storage",
-      "title": "Storage",
-      "detail": "PCI Express and NVMe drives",
-      "needed": "always",
-      "builds": [
-        "BroadcomBCM2712PCIe",
-        "BroadcomBCM2712NVMe",
-        "NVMeStubs"
-      ]
-    },
-    {
-      "id": "memoryDisk",
-      "title": "Recovery",
-      "detail": "Runs Recovery from memory",
-      "needed": "always",
-      "only": "recovery",
-      "builds": [
-        "PitayaMemoryDisk"
-      ]
-    },
-    {
-      "id": "watchdog",
-      "title": "Watchdog",
-      "detail": "Keeps macOS up, and restarts a board that hangs",
-      "needed": "always",
-      "builds": [
-        "BroadcomBCM2712Watchdog"
-      ]
-    },
-    {
-      "id": "display",
-      "title": "Display",
-      "detail": "The picture on the screen",
-      "needed": "always",
-      "builds": [
-        "BroadcomBCM2712Display",
-        "BroadcomBCM2712Mailbox",
-        "BroadcomBCM2712Clocks",
-        "BroadcomBCM2712GPIO"
-      ]
-    },
-    {
-      "id": "sound",
-      "title": "Sound",
-      "detail": "Through HDMI",
-      "needed": "always",
-      "only": "everyday",
-      "builds": [
-        "BroadcomBCM2712Sound"
-      ]
-    },
-    {
-      "id": "io",
-      "title": "USB, Ethernet and Fan",
-      "detail": "The board's RP1 chip",
-      "needed": "always",
-      "builds": [
-        "RP1",
-        "RP1XHCI",
-        "RP1Ethernet",
-        "RP1Fan",
-        "RP1SPI"
-      ]
-    },
-    {
-      "id": "settings",
-      "title": "macOS Settings",
-      "detail": "Kept in a partition of the drive",
-      "needed": "option",
-      "option": "nvram=partition",
-      "builds": [
-        "PitayaNOR"
-      ]
-    },
-    {
-      "id": "keys",
-      "title": "Key Store",
-      "detail": "Accounts, passwords and Apple's signature",
-      "needed": "always",
-      "builds": [
-        "PitayaSecrets"
-      ],
-      "lowersProtection": "Don’t count on FileVault: the board has no Secure Enclave, so the key lies on the drive as well, and nobody has checked how well it is protected there."
-    },
-    {
-      "id": "sensors",
-      "title": "Sensors",
-      "detail": "Temperature and fan for macOS and apps",
-      "needed": "always",
-      "builds": [
-        "PitayaSMC"
-      ],
-      "only": "everyday"
-    },
-    {
-      "id": "bootLoader",
-      "title": "planckBoot",
-      "detail": "Starts Recovery, the installation and macOS",
-      "needed": "always",
-      "builds": [
-        "planckBoot"
-      ]
-    },
     {
       "id": "deviceTree",
       "title": "Device Trees",
@@ -129,42 +19,6 @@
         "rpi5-macos.adt"
       ],
       "lowersProtection": "The kernel and the drivers are not signed by Apple, so most of macOS’s System Integrity Protection is off, although csrutil calls it enabled. Only the protected system folders are closed, once the setup is done."
-    },
-    {
-      "id": "setup",
-      "title": "Setup",
-      "detail": "Puts our files onto the new macOS before Apple's setup",
-      "needed": "always",
-      "builds": [
-        "PitayaSetup",
-        "PitayaSetupScript",
-        "PitayaSetupFormat"
-      ],
-      "only": "everyday"
-    },
-    {
-      "id": "graphics",
-      "title": "Graphics",
-      "detail": "Metal on the board's GPU",
-      "needed": "always",
-      "builds": [
-        "BroadcomV3D71",
-        "BroadcomV3D71MTLDriver"
-      ]
-    },
-    {
-      "id": "video",
-      "title": "Films",
-      "detail": "The chip's decoder for H.265",
-      "needed": "option",
-      "option": "video=on",
-      "builds": [
-        "BroadcomBCM2712HEVC",
-        "BroadcomBCM2712IOMMU",
-        "HEVCHelper",
-        "HEVCHelperJob"
-      ],
-      "only": "everyday"
     },
     {
       "id": "wireless",
@@ -258,20 +112,6 @@
   ],
   "options": [
     {
-      "id": "usb",
-      "title": "All USB Ports",
-      "detail": "Off: one of the two USB controllers stays free for Linux",
-      "type": "toggle",
-      "default": "on"
-    },
-    {
-      "id": "video",
-      "title": "Films",
-      "detail": "The chip’s decoder for H.265, a format with patents of others",
-      "type": "toggle",
-      "default": "on"
-    },
-    {
       "id": "wireless",
       "title": "Wi-Fi and Bluetooth",
       "detail": "Needs four files from Raspberry Pi. The app can download them",
@@ -295,14 +135,14 @@
     },
     {
       "id": "nvram",
-      "title": "macOS Settings",
-      "detail": "Where macOS keeps its settings",
+      "title": "Startup Settings Storage",
+      "detail": "Where the Raspberry Pi keeps what a Mac keeps in a chip",
       "type": "choice",
       "default": "partition",
       "values": [
         {
           "value": "partition",
-          "title": "Partition on the drive",
+          "title": "Partition on the Drive",
           "detail": "No other parts are needed. macOS then can’t erase its own drive",
           "partition": {
             "bytes": 16777216,
@@ -316,7 +156,7 @@
         },
         {
           "value": "w25q128",
-          "title": "Flash chip W25Q128",
+          "title": "W25Q128 Flash Chip",
           "detail": "On SPI0: header pins 17, 19, 21, 23, 24 and 25, 3.3 V parts only"
         }
       ]
@@ -324,20 +164,52 @@
     {
       "id": "console",
       "title": "Serial Console",
-      "detail": "Text on header pins 8 and 10, and while it starts",
+      "detail": "Messages on header pins 8 and 10. Can’t be turned off later",
+      "type": "toggle",
+      "default": "off"
+    },
+    {
+      "id": "verbose",
+      "title": "Verbose Start",
+      "detail": "Text instead of the logo. Can’t be turned off later",
       "type": "toggle",
       "default": "off"
     }
   ],
   "missing": [
     {
+      "id": "update",
+      "what": "Don’t install macOS updates yet: the drivers fit only the version that they were built for. In System Settings > General > Software Update, leave “Install macOS updates” off.",
+      "blocks": false
+    },
+    {
+      "id": "chipC1",
+      "what": "On boards with the C1 chip: fast movement can tear, the screen keeps the resolution that it had at the start, there is no sound over HDMI, and SD cards can only be read. Boards with the D0 chip have none of these limits. Which chip a board has, its device tree in Raspberry Pi OS says; how, is on the page BroadcomBCM2712GPIO at github.com/pitayaOS/BroadcomBCM2712.",
+      "blocks": false
+    },
+    {
+      "id": "memory",
+      "what": "The board needs at least 4 GB of memory: with less it does not start. Of more than 8 GB macOS uses 8.",
+      "blocks": false
+    },
+    {
+      "id": "recoveryPassword",
+      "what": "Recovery doesn’t ask for a password. Anyone who can start it at the Raspberry Pi can use its Terminal as root, and read and change what is on the drive. You can turn on FileVault, but a Raspberry Pi has no Secure Enclave, so don’t count on it against somebody who has the Raspberry Pi in hand.",
+      "blocks": false
+    },
+    {
       "id": "passwordPage",
-      "what": "FileVault: the page that asks for the password after a start is drawn without the graphics chip, and at 4K it is too slow to type in. Leave FileVault off for now.",
+      "what": "FileVault works, but the page that asks for the password after a restart is drawn without the graphics chip. On a 4K monitor it may be too slow to type in. With SSH turned on, the Raspberry Pi can also be unlocked from another computer.",
+      "blocks": false
+    },
+    {
+      "id": "virtualMachines",
+      "what": "Virtual machines do not work, so no Docker, Podman or other containers directly on the Raspberry Pi. Podman can use another computer with Linux.",
       "blocks": false
     },
     {
       "id": "safari",
-      "what": "Safari draws web pages without the graphics chip on a new installation, so they scroll slowly.",
+      "what": "Safari draws web pages without the graphics chip on a new installation, so they scroll slowly. 3D in web pages (WebGL, WebGPU) is missing.",
       "blocks": false
     },
     {
@@ -346,8 +218,8 @@
       "blocks": false
     },
     {
-      "id": "update",
-      "what": "Don’t install macOS updates yet: the drivers fit only the version that they were built for. In System Settings > General > Software Update, leave “Install macOS updates” off.",
+      "id": "textConsole",
+      "what": "Text console: Pi Settings, under Startup, can start macOS in text instead of the desktop, from the next restart until you change it. The keyboard always has the US layout there, and an account without a password can’t log in. To get back, log in there, type sudo raspi-config, choose System Options, Boot, Desktop, then Finish, and restart. In a text start root can do more than macOS normally allows, as if System Integrity Protection were off, and not every effect has been checked. It isn’t possible with FileVault.",
       "blocks": false
     }
   ]
