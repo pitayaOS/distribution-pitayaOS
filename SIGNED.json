@@ -1,0 +1,13 @@
+{
+  "number": 1,
+  "release": "0.1",
+  "date": "2026-12-31",
+  "files": {
+    "boards/raspberrypi/pi5.json": "cce8dc6f75fbc1225c980b94d34600c0c8ef15c6e713b8ce12b3721ead1a1a08",
+    "chips/bcm2712.json": "f6ca285fcbea3e53993b8ecad09ece9634afb70fc6002aa4db9d432497e6ba20",
+    "common.json": "c45f5f12e806cf809afb44b7257db1839716ba78e01ca0c7bfdb13ab2617a538",
+    "macOS/25G450.json": "24a509054b59f84121309e7d32b7012809ecd1bcaf6bd35f78f6cfdb3afb994e",
+    "macOS/26C91.json": "c39df18ca477cd606cf78cdc8170890b70a47b8a89a5a48b12293626ff8dbfe0",
+    "release.json": "931c7bb18a4d156aa3ef7eaf90303ad13e74f3d2d4d0b20df30616422b15811b"
+  }
+}
