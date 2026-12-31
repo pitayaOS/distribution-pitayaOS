@@ -1,6 +1,6 @@
 # distribution-pitayaOS
 
-What belongs together: which commit of which project, for which macOS, on which board. It holds no source and no program, only lists. pitayaOS Installer, a Mac app that is not public yet, builds an installer for macOS from them.
+What belongs together: which commit of which project, for which macOS, on which board. It holds no source and no program, only lists. [pitayaOS Installer](https://github.com/pitayaOS/pitayaOS-Installer), a Mac app, builds an installer for macOS from them.
 
 **Release 0.1 is a draft.** This set was installed on a Raspberry Pi 5 from the beginning on December 30, 2026, with the startup settings on a flash chip. With them in a partition of the drive, which is the default, nobody has installed it yet.
 
