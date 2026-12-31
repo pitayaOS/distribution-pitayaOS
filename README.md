@@ -2,7 +2,7 @@
 
 What belongs together: which commit of which project, for which macOS, on which board. It holds no source and no program, only lists. [pitayaOS Installer](https://github.com/pitayaOS/pitayaOS-Installer), a Mac app, builds an installer for macOS from them.
 
-**Release 0.1 is a draft.** This set was installed on a Raspberry Pi 5 from the beginning on December 30, 2026, with the startup settings on a flash chip. With them in a partition of the drive, which is the default, nobody has installed it yet.
+**Release 0.1 is a draft**, with a set for macOS 27.3.1 and one for 26.7.5. The one for 26.7.5 was installed on a Raspberry Pi 5 from the beginning on December 30, 2026, with the startup settings on a flash chip; with them in a partition of the drive, which is the default, nobody has installed it yet. 27.3.1 was installed on December 31, with the settings in a partition; some parts were exchanged afterwards for the ones named here.
 
 | File | Says |
 |---|---|
